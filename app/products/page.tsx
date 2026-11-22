@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { db } from "@/src/prisma/db";
+import { toggleProductActive } from "./actions";
+import { Button } from "@/components/ui/button";
 import {
   Table,
   TableBody,
@@ -21,16 +23,17 @@ export default async function ProductsPage() {
   const categoryName = new Map(categories.map((c) => [c.id, c.name]));
 
   return (
-    <main className="mx-auto max-w-4xl p-6">
+    <main className="mx-auto max-w-5xl p-6">
       <div className="mb-4 flex items-center justify-between">
-      <h1 className="text-2xl font-bold">Daftar Produk</h1>
-      <Link
-        href="/products/new"
-        className="inline-flex h-9 items-center rounded-md bg-primary px-4 text-sm text-primary-foreground"
-      >
-        Tambah Produk
-      </Link>
-    </div>
+        <h1 className="text-2xl font-bold">Daftar Produk</h1>
+        <Link
+          href="/products/new"
+          className="inline-flex h-9 items-center rounded-md bg-primary px-4 text-sm text-primary-foreground"
+        >
+          Tambah Produk
+        </Link>
+      </div>
+
       <Table>
         <TableHeader>
           <TableRow>
@@ -39,16 +42,34 @@ export default async function ProductsPage() {
             <TableHead>Kategori</TableHead>
             <TableHead className="text-right">Harga</TableHead>
             <TableHead className="text-right">Stok</TableHead>
+            <TableHead>Status</TableHead>
+            <TableHead className="text-right">Aksi</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {products.map((p) => (
-            <TableRow key={p.id}>
+            <TableRow key={p.id} className={p.isActive ? "" : "opacity-50"}>
               <TableCell>{p.sku}</TableCell>
               <TableCell>{p.name}</TableCell>
               <TableCell>{categoryName.get(p.categoryId)}</TableCell>
               <TableCell className="text-right">{rupiah.format(p.sellPrice)}</TableCell>
               <TableCell className="text-right">{p.stock}</TableCell>
+              <TableCell>{p.isActive ? "Aktif" : "Nonaktif"}</TableCell>
+              <TableCell>
+                <div className="flex justify-end gap-2">
+                  <Link
+                    href={`/products/${p.id}/edit`}
+                    className="inline-flex h-8 items-center rounded-md border px-3 text-sm"
+                  >
+                    Edit
+                  </Link>
+                  <form action={toggleProductActive.bind(null, p.id)}>
+                    <Button type="submit" variant="outline" size="sm">
+                      {p.isActive ? "Nonaktifkan" : "Aktifkan"}
+                    </Button>
+                  </form>
+                </div>
+              </TableCell>
             </TableRow>
           ))}
         </TableBody>

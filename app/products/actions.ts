@@ -14,23 +14,52 @@ const productSchema = z.object({
   stock: z.coerce.number().int().min(0, "Stok tidak boleh negatif"),
 });
 
-function backWithError(message: string): never {
-  redirect(`/products/new?error=${encodeURIComponent(message)}`);
+function backWithError(path: string, message: string): never {
+  redirect(`${path}?error=${encodeURIComponent(message)}`);
 }
 
 export async function createProduct(formData: FormData) {
   const parsed = productSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) {
-    backWithError(parsed.error.issues[0].message);
+    backWithError("/products/new", parsed.error.issues[0].message);
   }
 
   const existing = await db.orm.public.Product.where({ sku: parsed.data.sku }).first();
   if (existing) {
-    backWithError("SKU sudah dipakai produk lain");
+    backWithError("/products/new", "SKU sudah dipakai produk lain");
   }
 
   await db.orm.public.Product.create(parsed.data);
 
   revalidatePath("/products");
   redirect("/products");
+}
+
+export async function updateProduct(id: number, formData: FormData) {
+  const editPath = `/products/${id}/edit`;
+
+  // Stok tidak diubah dari sini (lihat catatan di bawah)
+  const parsed = productSchema.omit({ stock: true }).safeParse(Object.fromEntries(formData));
+  if (!parsed.success) {
+    backWithError(editPath, parsed.error.issues[0].message);
+  }
+
+  const sameSku = await db.orm.public.Product.where({ sku: parsed.data.sku }).first();
+  if (sameSku && sameSku.id !== id) {
+    backWithError(editPath, "SKU sudah dipakai produk lain");
+  }
+
+  await db.orm.public.Product.where({ id }).update(parsed.data);
+
+  revalidatePath("/products");
+  redirect("/products");
+}
+
+export async function toggleProductActive(id: number) {
+  const product = await db.orm.public.Product.where({ id }).first();
+  if (!product) return;
+
+  await db.orm.public.Product.where({ id }).update({ isActive: !product.isActive });
+
+  revalidatePath("/products");
 }
