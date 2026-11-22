@@ -1,5 +1,6 @@
 "use server";
 
+import { requireRole } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -16,6 +17,7 @@ function backWithError(message: string): never {
 }
 
 export async function createCategory(formData: FormData) {
+  await requireRole(["admin"]);
   const parsed = nameSchema.safeParse(formData.get("name"));
   if (!parsed.success) {
     backWithError(parsed.error.issues[0].message);
@@ -33,6 +35,7 @@ export async function createCategory(formData: FormData) {
 }
 
 export async function updateCategory(id: number, formData: FormData) {
+  await requireRole(["admin"]);
   const parsed = nameSchema.safeParse(formData.get("name"));
   if (!parsed.success) {
     backWithError(parsed.error.issues[0].message);
@@ -51,6 +54,7 @@ export async function updateCategory(id: number, formData: FormData) {
 }
 
 export async function deleteCategory(id: number) {
+  await requireRole(["admin"]);
   const used = await db.orm.public.Product.where({ categoryId: id }).first();
   if (used) {
     backWithError("Kategori masih dipakai produk, tidak bisa dihapus");

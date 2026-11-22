@@ -1,3 +1,4 @@
+import { requireRole } from "@/lib/auth";
 import Link from "next/link";
 import { db } from "@/src/prisma/db";
 import { Button } from "@/components/ui/button";
@@ -9,6 +10,7 @@ export default async function NewProductPage({
 }: {
   searchParams: Promise<{ error?: string }>;
 }) {
+  await requireRole(["admin"]);
   const { error } = await searchParams;
   const categories = await db.orm.public.Category.orderBy((c) => c.name.asc()).all();
 

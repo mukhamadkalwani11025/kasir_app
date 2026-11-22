@@ -1,3 +1,6 @@
+
+import { requireRole } from "@/lib/auth";
+import Link from "next/link";
 import { db } from "@/src/prisma/db";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,11 +11,13 @@ export default async function CategoriesPage({
 }: {
   searchParams: Promise<{ error?: string }>;
 }) {
+  await requireRole(["admin"]);
   const { error } = await searchParams;
   const categories = await db.orm.public.Category.orderBy((c) => c.name.asc()).all();
 
   return (
     <main className="mx-auto max-w-2xl p-6">
+      <Link href="/dashboard" className="mb-4 inline-block text-sm underline">← Dashboard</Link>
       <h1 className="mb-4 text-2xl font-bold">Kategori</h1>
 
       {error && (

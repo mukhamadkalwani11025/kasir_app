@@ -1,5 +1,6 @@
 "use server";
 
+import { requireRole } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -19,6 +20,7 @@ function backWithError(path: string, message: string): never {
 }
 
 export async function createProduct(formData: FormData) {
+  await requireRole(["admin"]);
   const parsed = productSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) {
     backWithError("/products/new", parsed.error.issues[0].message);
@@ -36,6 +38,7 @@ export async function createProduct(formData: FormData) {
 }
 
 export async function updateProduct(id: number, formData: FormData) {
+  await requireRole(["admin"]);
   const editPath = `/products/${id}/edit`;
 
   // Stok tidak diubah dari sini (lihat catatan di bawah)
@@ -56,6 +59,7 @@ export async function updateProduct(id: number, formData: FormData) {
 }
 
 export async function toggleProductActive(id: number) {
+  await requireRole(["admin"]);
   const product = await db.orm.public.Product.where({ id }).first();
   if (!product) return;
 

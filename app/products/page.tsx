@@ -1,3 +1,4 @@
+import { requireRole } from "@/lib/auth";
 import Link from "next/link";
 import { db } from "@/src/prisma/db";
 import { toggleProductActive } from "./actions";
@@ -18,12 +19,14 @@ const rupiah = new Intl.NumberFormat("id-ID", {
 });
 
 export default async function ProductsPage() {
+  await requireRole(["admin"]);
   const products = await db.orm.public.Product.orderBy((p) => p.name.asc()).all();
   const categories = await db.orm.public.Category.all();
   const categoryName = new Map(categories.map((c) => [c.id, c.name]));
 
   return (
     <main className="mx-auto max-w-5xl p-6">
+      <Link href="/dashboard" className="mb-4 inline-block text-sm underline">← Dashboard</Link>
       <div className="mb-4 flex items-center justify-between">
         <h1 className="text-2xl font-bold">Daftar Produk</h1>
         <Link
