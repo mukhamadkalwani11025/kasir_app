@@ -38,7 +38,7 @@ export default function PosClient({
   const [cart, setCart] = useState<CartLine[]>([]);
   const [method, setMethod] = useState<Method>("cash");
   const [paid, setPaid] = useState("");
-  const [message, setMessage] = useState<{ type: "error" | "success"; text: string } | null>(null);
+  const [message, setMessage] = useState<{ type: "error" | "success"; text: string; saleId?: number } | null>(null);
   const [isPending, startTransition] = useTransition();
 
   const filtered = useMemo(() => {
@@ -99,6 +99,7 @@ export default function PosClient({
         setMessage({
           type: "success",
           text: `Transaksi ${result.invoiceNo} berhasil. Total ${rupiah.format(result.total)}, kembalian ${rupiah.format(result.change)}.`,
+          saleId: result.saleId,
         });
         setCart([]);
         setPaid("");
@@ -173,15 +174,24 @@ export default function PosClient({
         <h2 className="text-lg font-semibold">Keranjang</h2>
 
         {message && (
-          <p
+          <div
             className={
               message.type === "error"
                 ? "rounded border border-red-300 bg-red-50 p-3 text-sm text-red-700"
                 : "rounded border border-green-300 bg-green-50 p-3 text-sm text-green-700"
             }
           >
-            {message.text}
-          </p>
+            <p>{message.text}</p>
+            {message.saleId && (
+              <Link
+                href={`/receipt/${message.saleId}`}
+                target="_blank"
+                className="mt-2 inline-block font-medium underline"
+              >
+                Cetak struk
+              </Link>
+            )}
+          </div>
         )}
 
         {cart.length === 0 ? (
