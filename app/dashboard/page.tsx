@@ -12,7 +12,9 @@ export default async function DashboardPage() {
       <p>
         Halo, <strong>{user.name}</strong>. Peran Anda: <strong>{user.role}</strong>
       </p>
-
+      <div className="text-sm underline">
+        <Link href="/pos">Buka Kasir</Link>
+      </div>
       {user.role === "admin" && (
         <div className="flex gap-3 text-sm underline">
           <Link href="/products">Produk</Link>
