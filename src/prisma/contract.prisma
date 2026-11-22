@@ -1,0 +1,108 @@
+// use prisma-8
+
+enum Role {
+  @@type("pg/text@1")
+  Admin   = "admin"
+  Cashier = "cashier"
+}
+
+enum PaymentMethod {
+  @@type("pg/text@1")
+  Cash     = "cash"
+  Qris     = "qris"
+  Transfer = "transfer"
+}
+
+enum MovementType {
+  @@type("pg/text@1")
+  Restock    = "restock"
+  Sold       = "sold"
+  Adjustment = "adjustment"
+}
+
+model User {
+  id        Int             @id @default(autoincrement())
+  name      String
+  email     String          @unique
+  password  String
+  role      Role
+  isActive  Boolean         @default(true)
+  sales     Sale[]
+  movements StockMovement[]
+  createdAt DateTime        @default(now()) @onCreate(now())
+  updatedAt temporal.UpdatedAt
+}
+
+model Category {
+  id        Int       @id @default(autoincrement())
+  name      String    @unique
+  products  Product[]
+  createdAt DateTime  @default(now()) @onCreate(now())
+  updatedAt temporal.UpdatedAt
+}
+
+model Product {
+  id         Int             @id @default(autoincrement())
+  sku        String          @unique
+  name       String
+  costPrice  Int             @default(0)
+  sellPrice  Int
+  stock      Int             @default(0)
+  minStock   Int             @default(5)
+  isActive   Boolean         @default(true)
+  category   Category        @relation(fields: [categoryId], references: [id])
+  categoryId Int
+  saleItems  SaleItem[]
+  movements  StockMovement[]
+  createdAt  DateTime        @default(now()) @onCreate(now())
+  updatedAt  temporal.UpdatedAt
+
+  @@index([categoryId])
+}
+
+model Sale {
+  id            Int           @id @default(autoincrement())
+  invoiceNo     String        @unique
+  subtotal      Int
+  discount      Int           @default(0)
+  tax           Int           @default(0)
+  total         Int
+  paymentMethod PaymentMethod
+  amountPaid    Int
+  changeAmount  Int           @default(0)
+  cashier       User          @relation(fields: [cashierId], references: [id])
+  cashierId     Int
+  items         SaleItem[]
+  createdAt     DateTime      @default(now()) @onCreate(now())
+
+  @@index([cashierId])
+}
+
+model SaleItem {
+  id          Int     @id @default(autoincrement())
+  productName String
+  price       Int
+  quantity    Int
+  subtotal    Int
+  sale        Sale    @relation(fields: [saleId], references: [id])
+  saleId      Int
+  product     Product @relation(fields: [productId], references: [id])
+  productId   Int
+
+  @@index([saleId])
+  @@index([productId])
+}
+
+model StockMovement {
+  id        Int          @id @default(autoincrement())
+  type      MovementType
+  quantity  Int
+  note      String?
+  product   Product      @relation(fields: [productId], references: [id])
+  productId Int
+  user      User         @relation(fields: [userId], references: [id])
+  userId    Int
+  createdAt DateTime     @default(now()) @onCreate(now())
+
+  @@index([productId])
+}
