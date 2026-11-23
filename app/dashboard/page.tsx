@@ -112,6 +112,7 @@ export default async function DashboardPage() {
             <Link href="/products">Produk</Link>
             <Link href="/categories">Kategori</Link>
             <Link href="/stock">Stok</Link>
+            <Link href="/reports">Laporan</Link>
           </>
         )}
       </nav>

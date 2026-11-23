@@ -25,3 +25,20 @@ export function startOfDay(dateStr: string) {
 export function endOfDay(dateStr: string) {
   return new Date(`${dateStr}T23:59:59.999+07:00`);
 }
+
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+// Mengembalikan teks tanggal jika valid, kalau tidak memakai nilai cadangan
+export function validDate(value: string | undefined | null, fallback: string) {
+  if (value && DATE_RE.test(value) && !Number.isNaN(new Date(`${value}T00:00:00Z`).getTime())) {
+    return value;
+  }
+  return fallback;
+}
+
+// Selisih hari antara dua teks tanggal YYYY-MM-DD
+export function daysBetween(from: string, to: string) {
+  return Math.round(
+    (Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86400000,
+  );
+}
