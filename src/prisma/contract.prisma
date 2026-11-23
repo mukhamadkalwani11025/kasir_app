@@ -82,6 +82,7 @@ model SaleItem {
   id          Int     @id @default(autoincrement())
   productName String
   price       Int
+  costPrice   Int     @default(0)
   quantity    Int
   subtotal    Int
   sale        Sale    @relation(fields: [saleId], references: [id])

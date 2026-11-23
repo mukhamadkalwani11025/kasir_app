@@ -23,7 +23,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'d13950742d49e804b30a22887bbd7183c4e28c4268bbd5fcee1281ea10308ed5'>;
+  StorageHashBase<'90d926577b615490edfee80d36673fa0e5a7dc8625192f690a0dc5abaf63c14f'>;
 export type ExecutionHash =
   ExecutionHashBase<'8eea2726127d87625abe20845c881def31f3379e1e2f547695dc3c47e4f1644d'>;
 export type ProfileHash =
@@ -392,6 +392,7 @@ export namespace Models {
     readonly [RelationKeys]?: 'cashier' | 'items';
   };
   export type public_SaleItem = {
+    costPrice: FieldOutputTypes['public']['SaleItem']['costPrice'];
     id: FieldOutputTypes['public']['SaleItem']['id'];
     price: FieldOutputTypes['public']['SaleItem']['price'];
     productId: FieldOutputTypes['public']['SaleItem']['productId'];
@@ -729,6 +730,16 @@ type ContractBase = Omit<
             };
             readonly SaleItem: {
               columns: {
+                readonly costPrice: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
                 readonly id: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -1272,6 +1283,10 @@ type ContractBase = Omit<
           };
           readonly SaleItem: {
             readonly fields: {
+              readonly costPrice: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -1328,6 +1343,7 @@ type ContractBase = Omit<
               readonly table: 'SaleItem';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly costPrice: { readonly column: 'costPrice' };
                 readonly id: { readonly column: 'id' };
                 readonly price: { readonly column: 'price' };
                 readonly productId: { readonly column: 'productId' };

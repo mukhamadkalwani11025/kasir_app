@@ -24,6 +24,7 @@ type Line = {
   productId: number;
   name: string;
   price: number;
+  costPrice: number;
   stock: number;
   quantity: number;
   subtotal: number;
@@ -76,6 +77,7 @@ export async function createSale(input: unknown): Promise<SaleResult> {
           productId: product.id,
           name: product.name,
           price: product.sellPrice,
+          costPrice: product.costPrice,
           stock: product.stock,
           quantity,
           subtotal: lineSubtotal,
@@ -118,6 +120,7 @@ export async function createSale(input: unknown): Promise<SaleResult> {
           productId: line.productId,
           productName: line.name,
           price: line.price,
+          costPrice: line.costPrice,
           quantity: line.quantity,
           subtotal: line.subtotal,
         });

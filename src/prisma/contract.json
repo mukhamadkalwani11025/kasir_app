@@ -493,6 +493,13 @@
           },
           "SaleItem": {
             "fields": {
+              "costPrice": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -579,6 +586,9 @@
             },
             "storage": {
               "fields": {
+                "costPrice": {
+                  "column": "costPrice"
+                },
                 "id": {
                   "column": "id"
                 },
@@ -1195,6 +1205,15 @@
             },
             "SaleItem": {
               "columns": {
+                "costPrice": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
                 "id": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
@@ -1547,7 +1566,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "d13950742d49e804b30a22887bbd7183c4e28c4268bbd5fcee1281ea10308ed5"
+    "storageHash": "90d926577b615490edfee80d36673fa0e5a7dc8625192f690a0dc5abaf63c14f"
   },
   "execution": {
     "executionHash": "8eea2726127d87625abe20845c881def31f3379e1e2f547695dc3c47e4f1644d",
