@@ -20,6 +20,7 @@ export default async function DashboardPage() {
         <div className="flex gap-3 text-sm underline">
           <Link href="/products">Produk</Link>
           <Link href="/categories">Kategori</Link>
+          <Link href="/stock">Stok</Link>
         </div>
       )}
 
