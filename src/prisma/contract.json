@@ -416,6 +416,30 @@
                   "codecId": "pg/int4@1",
                   "kind": "scalar"
                 }
+              },
+              "voidReason": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "voidedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "voidedById": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
               }
             },
             "relations": {
@@ -485,6 +509,15 @@
                 },
                 "total": {
                   "column": "total"
+                },
+                "voidReason": {
+                  "column": "voidReason"
+                },
+                "voidedAt": {
+                  "column": "voidedAt"
+                },
+                "voidedById": {
+                  "column": "voidedById"
                 }
               },
               "namespaceId": "public",
@@ -1157,6 +1190,24 @@
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
                   "nullable": false
+                },
+                "voidReason": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "voidedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "voidedById": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
                 }
               },
               "foreignKeys": [
@@ -1566,7 +1617,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "90d926577b615490edfee80d36673fa0e5a7dc8625192f690a0dc5abaf63c14f"
+    "storageHash": "0b85bbc8f8ff3f1c0f08a5c3f6009caa958cac230728e88f5f6dff6f7585ee2a"
   },
   "execution": {
     "executionHash": "8eea2726127d87625abe20845c881def31f3379e1e2f547695dc3c47e4f1644d",

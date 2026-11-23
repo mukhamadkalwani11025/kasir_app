@@ -1,0 +1,182 @@
+[
+  {
+    "id": "column.public.Sale.voidReason",
+    "label": "Add column \"voidReason\" to \"Sale\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "voidReason",
+        "table": "Sale"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"voidReason\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Sale",
+          "voidReason"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"voidReason\" on \"Sale\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"voidReason\"",
+        "sql": "ALTER TABLE \"public\".\"Sale\" ADD COLUMN \"voidReason\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"voidReason\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Sale",
+          "voidReason"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"voidReason\" on \"Sale\""
+        }
+      },
+      {
+        "description": "verify column \"voidReason\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Sale",
+          "voidReason",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Sale.voidedAt",
+    "label": "Add column \"voidedAt\" to \"Sale\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "voidedAt",
+        "table": "Sale"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"voidedAt\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Sale",
+          "voidedAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"voidedAt\" on \"Sale\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"voidedAt\"",
+        "sql": "ALTER TABLE \"public\".\"Sale\" ADD COLUMN \"voidedAt\" timestamptz(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"voidedAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Sale",
+          "voidedAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"voidedAt\" on \"Sale\""
+        }
+      },
+      {
+        "description": "verify column \"voidedAt\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Sale",
+          "voidedAt",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Sale.voidedById",
+    "label": "Add column \"voidedById\" to \"Sale\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "voidedById",
+        "table": "Sale"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"voidedById\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Sale",
+          "voidedById"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"voidedById\" on \"Sale\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"voidedById\"",
+        "sql": "ALTER TABLE \"public\".\"Sale\" ADD COLUMN \"voidedById\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"voidedById\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Sale",
+          "voidedById"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"voidedById\" on \"Sale\""
+        }
+      },
+      {
+        "description": "verify column \"voidedById\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Sale",
+          "voidedById",
+          "integer"
+        ]
+      }
+    ]
+  }
+]

@@ -23,7 +23,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'90d926577b615490edfee80d36673fa0e5a7dc8625192f690a0dc5abaf63c14f'>;
+  StorageHashBase<'0b85bbc8f8ff3f1c0f08a5c3f6009caa958cac230728e88f5f6dff6f7585ee2a'>;
 export type ExecutionHash =
   ExecutionHashBase<'8eea2726127d87625abe20845c881def31f3379e1e2f547695dc3c47e4f1644d'>;
 export type ProfileHash =
@@ -387,6 +387,9 @@ export namespace Models {
     subtotal: FieldOutputTypes['public']['Sale']['subtotal'];
     tax: FieldOutputTypes['public']['Sale']['tax'];
     total: FieldOutputTypes['public']['Sale']['total'];
+    voidReason: FieldOutputTypes['public']['Sale']['voidReason'];
+    voidedAt: FieldOutputTypes['public']['Sale']['voidedAt'];
+    voidedById: FieldOutputTypes['public']['Sale']['voidedById'];
     cashier: public_User;
     items: public_SaleItem[];
     readonly [RelationKeys]?: 'cashier' | 'items';
@@ -700,6 +703,25 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly voidReason: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly voidedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly voidedById: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
               };
@@ -1240,6 +1262,22 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly voidReason: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly voidedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly voidedById: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
             };
             readonly relations: {
               readonly cashier: {
@@ -1278,6 +1316,9 @@ type ContractBase = Omit<
                 readonly subtotal: { readonly column: 'subtotal' };
                 readonly tax: { readonly column: 'tax' };
                 readonly total: { readonly column: 'total' };
+                readonly voidReason: { readonly column: 'voidReason' };
+                readonly voidedAt: { readonly column: 'voidedAt' };
+                readonly voidedById: { readonly column: 'voidedById' };
               };
             };
           };

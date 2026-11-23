@@ -28,11 +28,13 @@ export function normalizeRange(fromParam?: string | null, toParam?: string | nul
 export async function getSalesInRange(from: string, to: string) {
   const start = startOfDay(from);
   const end = endOfDay(to);
-  return db.orm.public.Sale
+  const sales = await db.orm.public.Sale
     .where((s) => s.createdAt.gte(start))
     .where((s) => s.createdAt.lte(end))
     .orderBy((s) => s.createdAt.asc())
     .all();
+  // Transaksi yang dibatalkan tidak dihitung di laporan
+  return sales.filter((s) => !s.voidedAt);
 }
 
 export async function getItemsForSales(saleIds: number[]) {

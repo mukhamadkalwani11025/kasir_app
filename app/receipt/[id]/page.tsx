@@ -59,6 +59,14 @@ export default async function ReceiptPage({
       </div>
 
       <hr className="my-2 border-dashed" />
+        {sale.voidedAt && (
+          <div className="my-2 border border-dashed p-2 text-center font-bold">
+            DIBATALKAN
+            {sale.voidReason && (
+              <div className="text-xs font-normal">{sale.voidReason}</div>
+            )}
+          </div>
+        )}
 
       <div className="space-y-0.5">
         <div>No: {sale.invoiceNo}</div>

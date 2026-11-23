@@ -45,7 +45,8 @@ export default async function DashboardPage() {
     .where((s) => s.createdAt.lte(rangeEnd));
 
   // Admin melihat semua penjualan, kasir hanya miliknya sendiri
-  const sales = isAdmin ? await base.all() : await base.where({ cashierId: user.id }).all();
+  const allSales = isAdmin ? await base.all() : await base.where({ cashierId: user.id }).all();
+  const sales = allSales.filter((s) => !s.voidedAt);
 
   const todaySales = sales.filter((s) => dayKey(new Date(s.createdAt)) === today);
   const todayTotal = todaySales.reduce((sum, s) => sum + s.total, 0);

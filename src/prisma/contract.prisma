@@ -74,6 +74,9 @@ model Sale {
   cashierId     Int
   items         SaleItem[]
   createdAt     DateTime      @default(now()) @onCreate(now())
+  voidedAt      DateTime?
+  voidedById    Int?
+  voidReason    String?
 
   @@index([cashierId])
 }

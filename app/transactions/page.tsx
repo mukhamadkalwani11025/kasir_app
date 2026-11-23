@@ -77,7 +77,8 @@ export default async function TransactionsPage({
   const users = await db.orm.public.User.all();
   const userName = new Map(users.map((u) => [u.id, u.name]));
 
-  const grandTotal = sales.reduce((sum, s) => sum + s.total, 0);
+  const activeSales = sales.filter((s) => !s.voidedAt);
+  const grandTotal = activeSales.reduce((sum, s) => sum + s.total, 0);
 
   return (
     <main className="mx-auto max-w-5xl space-y-4 p-6">
@@ -117,40 +118,51 @@ export default async function TransactionsPage({
       </div>
 
       <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Invoice</TableHead>
-            <TableHead>Waktu</TableHead>
-            <TableHead>Kasir</TableHead>
-            <TableHead>Metode</TableHead>
-            <TableHead className="text-right">Total</TableHead>
-            <TableHead className="text-right">Struk</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {sales.map((s) => (
-            <TableRow key={s.id}>
-              <TableCell>{s.invoiceNo}</TableCell>
-              <TableCell>{dateTime.format(new Date(s.createdAt))}</TableCell>
-              <TableCell>{userName.get(s.cashierId) ?? "-"}</TableCell>
-              <TableCell>{METHOD_LABEL[s.paymentMethod] ?? s.paymentMethod}</TableCell>
-              <TableCell className="text-right">{rupiah.format(s.total)}</TableCell>
-              <TableCell className="text-right">
-                <Link href={`/receipt/${s.id}`} target="_blank" className="text-sm underline">
-                  Lihat
+      <TableHeader>
+        <TableRow>
+          <TableHead>Invoice</TableHead>
+          <TableHead>Waktu</TableHead>
+          <TableHead>Kasir</TableHead>
+          <TableHead>Metode</TableHead>
+          <TableHead className="text-right">Total</TableHead>
+          <TableHead>Status</TableHead>
+          <TableHead className="text-right">Aksi</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {sales.map((s) => (
+          <TableRow key={s.id} className={s.voidedAt ? "opacity-60" : ""}>
+            <TableCell>{s.invoiceNo}</TableCell>
+            <TableCell>{dateTime.format(new Date(s.createdAt))}</TableCell>
+            <TableCell>{userName.get(s.cashierId) ?? "-"}</TableCell>
+            <TableCell>{METHOD_LABEL[s.paymentMethod] ?? s.paymentMethod}</TableCell>
+            <TableCell className={`text-right ${s.voidedAt ? "line-through" : ""}`}>
+              {rupiah.format(s.total)}
+            </TableCell>
+            <TableCell>{s.voidedAt ? "Dibatalkan" : "Selesai"}</TableCell>
+            <TableCell>
+              <div className="flex justify-end gap-3 text-sm">
+                <Link href={`/receipt/${s.id}`} target="_blank" className="underline">
+                  Struk
                 </Link>
-              </TableCell>
-            </TableRow>
-          ))}
-          {sales.length === 0 && (
-            <TableRow>
-              <TableCell colSpan={6} className="text-center text-sm text-muted-foreground">
-                Tidak ada transaksi pada periode ini.
-              </TableCell>
-            </TableRow>
-          )}
-        </TableBody>
-      </Table>
+                {user.role === "admin" && (
+                  <Link href={`/transactions/${s.id}/void`} className="underline">
+                    {s.voidedAt ? "Detail" : "Batalkan"}
+                  </Link>
+                )}
+              </div>
+            </TableCell>
+          </TableRow>
+        ))}
+        {sales.length === 0 && (
+          <TableRow>
+            <TableCell colSpan={7} className="text-center text-sm text-muted-foreground">
+              Tidak ada transaksi pada periode ini.
+            </TableCell>
+          </TableRow>
+        )}
+      </TableBody>
+    </Table>
     </main>
   );
 }
