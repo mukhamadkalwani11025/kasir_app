@@ -50,7 +50,7 @@ export async function createProduct(formData: FormData) {
 }
 
 export async function updateProduct(id: number, formData: FormData) {
-  const user = await requireRole(["admin"]);
+  await requireRole(["admin"]);
   const editPath = `/products/${id}/edit`;
 
   // Stok tidak diubah dari sini (lihat catatan di bawah)
@@ -71,7 +71,7 @@ export async function updateProduct(id: number, formData: FormData) {
 }
 
 export async function toggleProductActive(id: number) {
-  const user = await requireRole(["admin"]);
+  await requireRole(["admin"]);
   const product = await db.orm.public.Product.where({ id }).first();
   if (!product) return;
 
