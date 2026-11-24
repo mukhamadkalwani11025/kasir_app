@@ -11,6 +11,9 @@ const loginSchema = z.object({
   password: z.string().min(1, "Password wajib diisi"),
 });
 
+const MAX_ATTEMPTS = 5;
+const LOCK_MINUTES = 1;
+
 function backWithError(message: string): never {
   redirect(`/login?error=${encodeURIComponent(message)}`);
 }
@@ -22,11 +25,39 @@ export async function login(formData: FormData) {
   }
 
   const user = await db.orm.public.User.where({ email: parsed.data.email }).first();
+
+  // Akun sedang terkunci: tolak, bahkan jika password benar
+  if (user?.lockedUntil && new Date(user.lockedUntil) > new Date()) {
+    const minutes = Math.ceil((new Date(user.lockedUntil).getTime() - Date.now()) / 60000);
+    backWithError(`Terlalu banyak percobaan gagal. Coba lagi dalam ${minutes} menit.`);
+  }
+
   const passwordOk = user ? await bcrypt.compare(parsed.data.password, user.password) : false;
 
-  // Pesan sengaja sama untuk email salah maupun password salah
   if (!user || !user.isActive || !passwordOk) {
+    if (user) {
+      const failed = user.failedLogins + 1;
+      const shouldLock = failed >= MAX_ATTEMPTS;
+
+      await db.orm.public.User.where({ id: user.id }).update({
+        failedLogins: shouldLock ? 0 : failed,
+        lockedUntil: shouldLock ? new Date(Date.now() + LOCK_MINUTES * 60_000) : undefined,
+      });
+
+      if (shouldLock) {
+        backWithError(
+          `Terlalu banyak percobaan gagal. Akun dikunci selama ${LOCK_MINUTES} menit.`,
+        );
+      }
+    }
+
+    // Pesan sengaja sama untuk email salah maupun password salah
     backWithError("Email atau password salah");
+  }
+
+  // Login berhasil: hitungan gagal dikembalikan ke 0
+  if (user.failedLogins > 0) {
+    await db.orm.public.User.where({ id: user.id }).update({ failedLogins: 0 });
   }
 
   await createSession(user.id);
