@@ -1,9 +1,8 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/src/prisma/db";
-import { Button } from "@/components/ui/button";
 import { addDays, dayKey, endOfDay, startOfDay, todayJakarta } from "@/lib/dates";
-import { logout } from "../login/actions";
+
 
 const rupiah = new Intl.NumberFormat("id-ID", {
   style: "currency",
@@ -100,24 +99,7 @@ export default async function DashboardPage() {
             Halo, <strong>{user.name}</strong> ({user.role})
           </p>
         </div>
-        <form action={logout}>
-          <Button type="submit" variant="outline">Keluar</Button>
-        </form>
       </div>
-
-      <nav className="flex flex-wrap gap-4 text-sm underline">
-        <Link href="/pos">Buka Kasir</Link>
-        <Link href="/transactions">Riwayat Transaksi</Link>
-        {isAdmin && (
-          <>
-            <Link href="/products">Produk</Link>
-            <Link href="/categories">Kategori</Link>
-            <Link href="/stock">Stok</Link>
-            <Link href="/reports">Laporan</Link>
-            <Link href="/users">Pengguna</Link>
-          </>
-        )}
-      </nav>
 
       {isAdmin ? (
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">

@@ -20,7 +20,7 @@ function backWithError(path: string, message: string): never {
 }
 
 export async function createProduct(formData: FormData) {
-  await requireRole(["admin"]);
+  const user = await requireRole(["admin"]);
   const parsed = productSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) {
     backWithError("/products/new", parsed.error.issues[0].message);
@@ -31,14 +31,26 @@ export async function createProduct(formData: FormData) {
     backWithError("/products/new", "SKU sudah dipakai produk lain");
   }
 
-  await db.orm.public.Product.create(parsed.data);
+  await db.transaction(async (tx) => {
+  const product = await tx.orm.public.Product.create(parsed.data);
+
+    if (parsed.data.stock > 0) {
+      await tx.orm.public.StockMovement.create({
+        productId: product.id,
+        userId: user.id,
+        type: "restock",
+        quantity: parsed.data.stock,
+        note: "Stok awal",
+      });
+    }
+  });
 
   revalidatePath("/products");
   redirect("/products");
 }
 
 export async function updateProduct(id: number, formData: FormData) {
-  await requireRole(["admin"]);
+  const user = await requireRole(["admin"]);
   const editPath = `/products/${id}/edit`;
 
   // Stok tidak diubah dari sini (lihat catatan di bawah)
@@ -59,7 +71,7 @@ export async function updateProduct(id: number, formData: FormData) {
 }
 
 export async function toggleProductActive(id: number) {
-  await requireRole(["admin"]);
+  const user = await requireRole(["admin"]);
   const product = await db.orm.public.Product.where({ id }).first();
   if (!product) return;
 

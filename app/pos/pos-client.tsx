@@ -116,7 +116,6 @@ export default function PosClient({
       <section className="space-y-4 lg:col-span-2">
         <div className="flex items-center justify-between">
           <h1 className="text-2xl font-bold">Kasir</h1>
-          <Link href="/dashboard" className="text-sm underline">← Dashboard</Link>
         </div>
 
         <Input

@@ -1,4 +1,4 @@
-
+import ConfirmButton from "@/components/confirm-button";
 import { requireRole } from "@/lib/auth";
 import Link from "next/link";
 import { db } from "@/src/prisma/db";
@@ -17,9 +17,7 @@ export default async function CategoriesPage({
 
   return (
     <main className="mx-auto max-w-2xl p-6">
-      <Link href="/dashboard" className="mb-4 inline-block text-sm underline">← Dashboard</Link>
       <h1 className="mb-4 text-2xl font-bold">Kategori</h1>
-
       {error && (
         <p className="mb-4 rounded border border-red-300 bg-red-50 p-3 text-sm text-red-700">
           {error}
@@ -39,7 +37,13 @@ export default async function CategoriesPage({
               <Button type="submit" variant="outline">Simpan</Button>
             </form>
             <form action={deleteCategory.bind(null, c.id)}>
-              <Button type="submit" variant="outline">Hapus</Button>
+              <ConfirmButton
+                type="submit"
+                variant="outline"
+                message={`Hapus kategori "${c.name}"?`}
+              >
+                Hapus
+              </ConfirmButton>
             </form>
           </div>
         ))}

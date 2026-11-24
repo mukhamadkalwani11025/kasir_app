@@ -51,7 +51,7 @@ function validDate(value: string | undefined, fallback: string) {
 export default async function TransactionsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ from?: string; to?: string }>;
+  searchParams: Promise<{ from?: string; to?: string; page?: string }>;
 }) {
   const user = await requireRole(["admin", "cashier"]);
   const params = await searchParams;
@@ -79,12 +79,19 @@ export default async function TransactionsPage({
 
   const activeSales = sales.filter((s) => !s.voidedAt);
   const grandTotal = activeSales.reduce((sum, s) => sum + s.total, 0);
+  const PAGE_SIZE = 10;
+  const totalPages = Math.max(1, Math.ceil(sales.length / PAGE_SIZE));
+  const page = Math.min(
+    Math.max(1, Number.parseInt(params.page ?? "1", 10) || 1),
+    totalPages,
+  );
+  const pageSales = sales.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const pageHref = (p: number) => `/transactions?from=${from}&to=${to}&page=${p}`;
 
   return (
     <main className="mx-auto max-w-5xl space-y-4 p-6">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">Riwayat Transaksi</h1>
-        <Link href="/dashboard" className="text-sm underline">← Dashboard</Link>
       </div>
 
       <form action="/transactions" method="get" className="flex flex-wrap items-end gap-3">
@@ -117,7 +124,7 @@ export default async function TransactionsPage({
         </div>
       </div>
 
-      <Table>
+    <Table>
       <TableHeader>
         <TableRow>
           <TableHead>Invoice</TableHead>
@@ -130,7 +137,7 @@ export default async function TransactionsPage({
         </TableRow>
       </TableHeader>
       <TableBody>
-        {sales.map((s) => (
+        {pageSales.map((s) => (
           <TableRow key={s.id} className={s.voidedAt ? "opacity-60" : ""}>
             <TableCell>{s.invoiceNo}</TableCell>
             <TableCell>{dateTime.format(new Date(s.createdAt))}</TableCell>
@@ -163,6 +170,21 @@ export default async function TransactionsPage({
         )}
       </TableBody>
     </Table>
+        {totalPages > 1 && (
+          <div className="flex items-center justify-between text-sm">
+            {page > 1 ? (
+              <Link href={pageHref(page - 1)} className="underline">← Sebelumnya</Link>
+            ) : (
+              <span />
+            )}
+            <span>Halaman {page} dari {totalPages}</span>
+            {page < totalPages ? (
+              <Link href={pageHref(page + 1)} className="underline">Berikutnya →</Link>
+            ) : (
+              <span />
+            )}
+          </div>
+        )}
     </main>
   );
 }

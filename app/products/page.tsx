@@ -26,7 +26,6 @@ export default async function ProductsPage() {
 
   return (
     <main className="mx-auto max-w-5xl p-6">
-      <Link href="/dashboard" className="mb-4 inline-block text-sm underline">← Dashboard</Link>
       <div className="mb-4 flex items-center justify-between">
         <h1 className="text-2xl font-bold">Daftar Produk</h1>
         <Link
