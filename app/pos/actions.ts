@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/src/prisma/db";
 import { requireRole } from "@/lib/auth";
+import { MAX_CASHIER_DISCOUNT_PERCENT, TAX_RATE_PERCENT } from "@/lib/config";
 
 const saleSchema = z.object({
   items: z
@@ -16,6 +17,11 @@ const saleSchema = z.object({
     .min(1, "Keranjang masih kosong"),
   paymentMethod: z.enum(["cash", "qris", "transfer"]),
   amountPaid: z.number().int().min(0),
+  discountType: z.enum(["amount", "percent"]),
+  discountValue: z
+    .number()
+    .min(0, "Diskon tidak boleh negatif")
+    .max(1_000_000_000, "Diskon terlalu besar"),
 });
 
 class SaleError extends Error {}
@@ -94,8 +100,32 @@ export async function createSale(input: unknown): Promise<SaleResult> {
         });
       }
 
-      // 2. Hitung pembayaran
-      const total = subtotal;
+      // 2. Hitung diskon di server, lalu periksa batasnya
+      const { discountType, discountValue } = parsed.data;
+      if (discountType === "percent" && discountValue > 100) {
+        throw new SaleError("Diskon persen maksimal 100");
+      }
+      const discount =
+        discountType === "percent"
+          ? Math.round((subtotal * discountValue) / 100)
+          : Math.round(discountValue);
+
+      if (discount > subtotal) {
+        throw new SaleError("Diskon melebihi subtotal");
+      }
+      if (user.role === "cashier") {
+        const maxDiscount = Math.floor((subtotal * MAX_CASHIER_DISCOUNT_PERCENT) / 100);
+        if (discount > maxDiscount) {
+          throw new SaleError(`Diskon kasir maksimal ${MAX_CASHIER_DISCOUNT_PERCENT}% dari subtotal`);
+        }
+      }
+
+      // 3. Hitung pajak (setelah diskon) dan total
+      const taxable = subtotal - discount;
+      const tax = Math.round((taxable * TAX_RATE_PERCENT) / 100);
+      const total = taxable + tax;
+
+      // 4. Hitung pembayaran
       const isCash = parsed.data.paymentMethod === "cash";
       if (isCash && parsed.data.amountPaid < total) {
         throw new SaleError("Uang yang dibayarkan kurang");
@@ -103,11 +133,13 @@ export async function createSale(input: unknown): Promise<SaleResult> {
       const amountPaid = isCash ? parsed.data.amountPaid : total;
       const change = amountPaid - total;
 
-      // 3. Simpan penjualan
+      // 5. Simpan penjualan
       const invoiceNo = makeInvoiceNo();
       const sale = await tx.orm.public.Sale.create({
         invoiceNo,
         subtotal,
+        discount,
+        tax,
         total,
         paymentMethod: parsed.data.paymentMethod,
         amountPaid,
@@ -115,7 +147,7 @@ export async function createSale(input: unknown): Promise<SaleResult> {
         cashierId: user.id,
       });
 
-      // 4. Simpan item, kurangi stok, catat pergerakan stok
+      // 6. Simpan item, kurangi stok, catat pergerakan stok
       for (const line of lines) {
         // Hanya berhasil jika stok belum berubah sejak dibaca di atas
         const updated = await tx.orm.public.Product

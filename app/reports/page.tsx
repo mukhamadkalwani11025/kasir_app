@@ -110,6 +110,7 @@ export default async function ReportsPage({
   const netSales = sales.reduce((sum, s) => sum + s.subtotal - s.discount, 0);
   const cogs = [...cogsBySale.values()].reduce((a, b) => a + b, 0);
   const profit = netSales - cogs;
+  const taxTotal = sales.reduce((sum, s) => sum + s.tax, 0);
 
   // Pengelompokan
   const byDay = new Map<string, { count: number; total: number; profit: number }>();
@@ -209,14 +210,16 @@ export default async function ReportsPage({
 
       <p className="text-sm text-muted-foreground">
         Periode: {from} sampai {to}. Laba kotor = (subtotal − diskon) − harga beli saat transaksi.
-        Transaksi lama yang dicatat sebelum fitur harga beli dianggap bermodal 0.
+        Pajak yang dipungut tidak dihitung sebagai laba. Transaksi lama yang dicatat sebelum fitur
+        harga beli dianggap bermodal 0.
       </p>
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
         <StatCard label="Jumlah transaksi" value={String(sales.length)} />
-        <StatCard label="Omzet" value={rupiah.format(revenue)} />
+        <StatCard label="Omzet (termasuk pajak)" value={rupiah.format(revenue)} />
         <StatCard label="HPP (modal)" value={rupiah.format(cogs)} />
         <StatCard label="Laba kotor" value={rupiah.format(profit)} />
+        <StatCard label="Pajak dipungut" value={rupiah.format(taxTotal)} />
       </div>
 
       <SimpleTable

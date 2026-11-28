@@ -3,12 +3,7 @@ import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/auth";
 import { db } from "@/src/prisma/db";
 import PrintButton from "./print-button";
-
-// Ganti dengan data toko Anda (nanti bisa dipindah ke halaman pengaturan)
-const STORE = {
-  name: "Toko Saya",
-  address: "Alamat toko Anda",
-};
+import { STORE, TAX_LABEL } from "@/lib/config";
 
 const rupiah = new Intl.NumberFormat("id-ID", {
   style: "currency",
@@ -105,7 +100,7 @@ export default async function ReceiptPage({
         )}
         {sale.tax > 0 && (
           <div className="flex justify-between">
-            <span>Pajak</span>
+            <span>{TAX_LABEL}</span>
             <span>{rupiah.format(sale.tax)}</span>
           </div>
         )}

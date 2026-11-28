@@ -18,6 +18,7 @@ type ProductItem = {
 type CategoryItem = { id: number; name: string };
 type CartLine = { productId: number; name: string; price: number; quantity: number; stock: number };
 type Method = "cash" | "qris" | "transfer";
+type DiscountType = "amount" | "percent";
 
 const rupiah = new Intl.NumberFormat("id-ID", {
   style: "currency",
@@ -28,9 +29,15 @@ const rupiah = new Intl.NumberFormat("id-ID", {
 export default function PosClient({
   products,
   categories,
+  taxRate,
+  taxLabel,
+  maxDiscountPercent,
 }: {
   products: ProductItem[];
   categories: CategoryItem[];
+  taxRate: number;
+  taxLabel: string;
+  maxDiscountPercent: number;
 }) {
   const router = useRouter();
   const [search, setSearch] = useState("");
@@ -38,6 +45,8 @@ export default function PosClient({
   const [cart, setCart] = useState<CartLine[]>([]);
   const [method, setMethod] = useState<Method>("cash");
   const [paid, setPaid] = useState("");
+  const [discountType, setDiscountType] = useState<DiscountType>("amount");
+  const [discountInput, setDiscountInput] = useState("");
   const [message, setMessage] = useState<{ type: "error" | "success"; text: string; saleId?: number } | null>(null);
   const [isPending, startTransition] = useTransition();
 
@@ -50,12 +59,27 @@ export default function PosClient({
     );
   }, [products, search, categoryId]);
 
-  const total = cart.reduce((sum, l) => sum + l.price * l.quantity, 0);
+  // Perhitungan untuk tampilan. Angka resmi tetap dihitung ulang di server.
+  const subtotal = cart.reduce((sum, l) => sum + l.price * l.quantity, 0);
   const cartCount = cart.reduce((sum, l) => sum + l.quantity, 0);
+  const discountValue = Math.max(Number(discountInput) || 0, 0);
+  const rawDiscount =
+    discountType === "percent"
+      ? Math.round((subtotal * discountValue) / 100)
+      : Math.round(discountValue);
+  const maxDiscount = Math.floor((subtotal * maxDiscountPercent) / 100);
+  const discountTooHigh = rawDiscount > maxDiscount;
+  const discount = Math.min(rawDiscount, subtotal);
+  const tax = Math.round(((subtotal - discount) * taxRate) / 100);
+  const total = subtotal - discount + tax;
+
   const paidNumber = Number(paid) || 0;
   const change = paidNumber - total;
   const canCheckout =
-    cart.length > 0 && !isPending && (method !== "cash" || paidNumber >= total);
+    cart.length > 0 &&
+    !isPending &&
+    !discountTooHigh &&
+    (method !== "cash" || paidNumber >= total);
 
   function addToCart(p: ProductItem) {
     setMessage(null);
@@ -87,6 +111,12 @@ export default function PosClient({
     );
   }
 
+  function clearCart() {
+    setCart([]);
+    setDiscountInput("");
+    setPaid("");
+  }
+
   function checkout() {
     setMessage(null);
     startTransition(async () => {
@@ -94,6 +124,8 @@ export default function PosClient({
         items: cart.map((l) => ({ productId: l.productId, quantity: l.quantity })),
         paymentMethod: method,
         amountPaid: method === "cash" ? paidNumber : total,
+        discountType,
+        discountValue,
       });
 
       if (result.ok) {
@@ -102,8 +134,7 @@ export default function PosClient({
           text: `Transaksi ${result.invoiceNo} berhasil. Total ${rupiah.format(result.total)}, kembalian ${rupiah.format(result.change)}.`,
           saleId: result.saleId,
         });
-        setCart([]);
-        setPaid("");
+        clearCart();
         router.refresh(); // muat ulang data produk agar stok terbaru tampil
       } else {
         setMessage({ type: "error", text: result.error });
@@ -234,9 +265,70 @@ export default function PosClient({
           </ul>
         )}
 
-        <div className="flex items-center justify-between border-t pt-3 text-lg font-bold">
-          <span>Total</span>
-          <span>{rupiah.format(total)}</span>
+        {/* Diskon */}
+        <div className="space-y-2 border-t pt-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-sm font-medium">Diskon</span>
+            <div className="flex gap-1">
+              <Button
+                type="button"
+                size="sm"
+                variant={discountType === "amount" ? "default" : "outline"}
+                onClick={() => setDiscountType("amount")}
+              >
+                Rp
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant={discountType === "percent" ? "default" : "outline"}
+                onClick={() => setDiscountType("percent")}
+              >
+                %
+              </Button>
+            </div>
+          </div>
+          <Input
+            type="number"
+            inputMode="numeric"
+            min={0}
+            className="h-11"
+            placeholder={discountType === "percent" ? "Diskon (%)" : "Diskon (Rp)"}
+            value={discountInput}
+            onChange={(e) => setDiscountInput(e.target.value)}
+          />
+          {discountTooHigh && (
+            <p className="text-xs text-red-600">
+              Diskon melebihi batas ({maxDiscountPercent}% dari subtotal ={" "}
+              {rupiah.format(maxDiscount)}).
+            </p>
+          )}
+        </div>
+
+        {/* Ringkasan */}
+        <div className="space-y-1 border-t pt-3 text-sm">
+          <div className="flex justify-between">
+            <span>Subtotal</span>
+            <span>{rupiah.format(subtotal)}</span>
+          </div>
+          {discount > 0 && (
+            <div className="flex justify-between">
+              <span>Diskon</span>
+              <span>-{rupiah.format(discount)}</span>
+            </div>
+          )}
+          {taxRate > 0 && (
+            <div className="flex justify-between">
+              <span>
+                {taxLabel} {taxRate}%
+              </span>
+              <span>{rupiah.format(tax)}</span>
+            </div>
+          )}
+          <div className="flex justify-between text-lg font-bold">
+            <span>Total</span>
+            <span>{rupiah.format(total)}</span>
+          </div>
         </div>
 
         <div className="space-y-1">
@@ -310,7 +402,7 @@ export default function PosClient({
             variant="outline"
             className="h-12"
             disabled={cart.length === 0 || isPending}
-            onClick={() => setCart([])}
+            onClick={clearCart}
           >
             Kosongkan
           </Button>
