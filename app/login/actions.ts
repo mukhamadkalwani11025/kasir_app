@@ -5,14 +5,13 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/src/prisma/db";
 import { createSession, deleteSession } from "@/lib/session";
+import { LOCK_MINUTES, MAX_LOGIN_ATTEMPTS as MAX_ATTEMPTS } from "@/lib/config";
 
 const loginSchema = z.object({
   email: z.string().trim().toLowerCase().email("Email tidak valid"),
   password: z.string().min(1, "Password wajib diisi"),
 });
 
-const MAX_ATTEMPTS = 5;
-const LOCK_MINUTES = 1;
 
 function backWithError(message: string): never {
   redirect(`/login?error=${encodeURIComponent(message)}`);

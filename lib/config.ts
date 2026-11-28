@@ -12,3 +12,7 @@ export const TAX_LABEL = "PPN";
 
 // Batas diskon yang boleh diberikan kasir (persen dari subtotal). Admin tidak dibatasi.
 export const MAX_CASHIER_DISCOUNT_PERCENT = 20;
+
+// Pembatasan percobaan login (juga dipakai saat salah memasukkan password lama)
+export const MAX_LOGIN_ATTEMPTS = 5;
+export const LOCK_MINUTES = 15;

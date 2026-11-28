@@ -2,6 +2,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { logout } from "@/app/login/actions";
 import { Button } from "@/components/ui/button";
 import NavLinks from "./nav-links";
+import Link from "next/link";
 
 export default async function AppNav() {
   const user = await getCurrentUser();
@@ -30,7 +31,12 @@ export default async function AppNav() {
           <NavLinks links={links} />
         </nav>
         <div className="order-1 flex items-center justify-between gap-3 md:order-2 md:justify-end">
-          <span className="truncate text-sm text-muted-foreground">{user.name}</span>
+            <Link
+              href="/account"
+              className="truncate text-sm text-muted-foreground underline-offset-4 hover:underline"
+            >
+              {user.name}
+            </Link>
           <form action={logout}>
             <Button type="submit" size="sm" variant="outline">Keluar</Button>
           </form>
