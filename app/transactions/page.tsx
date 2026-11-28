@@ -129,7 +129,7 @@ export default async function TransactionsPage({
         <TableRow>
           <TableHead>Invoice</TableHead>
           <TableHead>Waktu</TableHead>
-          <TableHead>Kasir</TableHead>
+          <TableHead className="hidden sm:table-cell">Kasir</TableHead>
           <TableHead>Metode</TableHead>
           <TableHead className="text-right">Total</TableHead>
           <TableHead>Status</TableHead>
@@ -141,7 +141,7 @@ export default async function TransactionsPage({
           <TableRow key={s.id} className={s.voidedAt ? "opacity-60" : ""}>
             <TableCell>{s.invoiceNo}</TableCell>
             <TableCell>{dateTime.format(new Date(s.createdAt))}</TableCell>
-            <TableCell>{userName.get(s.cashierId) ?? "-"}</TableCell>
+            <TableCell className="hidden sm:table-cell">{userName.get(s.cashierId) ?? "-"}</TableCell>
             <TableCell>{METHOD_LABEL[s.paymentMethod] ?? s.paymentMethod}</TableCell>
             <TableCell className={`text-right ${s.voidedAt ? "line-through" : ""}`}>
               {rupiah.format(s.total)}

@@ -51,6 +51,7 @@ export default function PosClient({
   }, [products, search, categoryId]);
 
   const total = cart.reduce((sum, l) => sum + l.price * l.quantity, 0);
+  const cartCount = cart.reduce((sum, l) => sum + l.quantity, 0);
   const paidNumber = Number(paid) || 0;
   const change = paidNumber - total;
   const canCheckout =
@@ -111,9 +112,9 @@ export default function PosClient({
   }
 
   return (
-    <main className="mx-auto grid max-w-6xl gap-6 p-6 lg:grid-cols-3">
+    <main className="mx-auto grid max-w-6xl gap-4 p-4 pb-28 sm:p-6 sm:pb-28 md:grid-cols-3 md:pb-6">
       {/* Kiri: daftar produk */}
-      <section className="space-y-4 lg:col-span-2">
+      <section className="space-y-4 md:col-span-2">
         <div className="flex items-center justify-between">
           <h1 className="text-2xl font-bold">Kasir</h1>
         </div>
@@ -146,14 +147,14 @@ export default function PosClient({
           ))}
         </div>
 
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
           {filtered.map((p) => (
             <button
               key={p.id}
               type="button"
               disabled={p.stock < 1}
               onClick={() => addToCart(p)}
-              className="rounded-lg border p-3 text-left transition hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50"
+              className="min-h-20 rounded-lg border p-3 text-left transition hover:bg-muted active:bg-muted disabled:cursor-not-allowed disabled:opacity-50"
             >
               <div className="font-medium">{p.name}</div>
               <div className="text-sm">{rupiah.format(p.price)}</div>
@@ -169,7 +170,10 @@ export default function PosClient({
       </section>
 
       {/* Kanan: keranjang dan pembayaran */}
-      <aside className="space-y-4 rounded-lg border p-4 lg:sticky lg:top-6 lg:self-start">
+      <aside
+        id="cart"
+        className="scroll-mt-4 space-y-4 rounded-lg border p-4 md:sticky md:top-6 md:self-start"
+      >
         <h2 className="text-lg font-semibold">Keranjang</h2>
 
         {message && (
@@ -204,9 +208,25 @@ export default function PosClient({
                   <div className="text-muted-foreground">{rupiah.format(l.price)}</div>
                 </div>
                 <div className="flex items-center gap-1">
-                  <Button type="button" size="sm" variant="outline" onClick={() => changeQty(l.productId, -1)}>-</Button>
-                  <span className="w-6 text-center">{l.quantity}</span>
-                  <Button type="button" size="sm" variant="outline" onClick={() => changeQty(l.productId, 1)}>+</Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    aria-label="Kurangi"
+                    className="h-10 w-10 text-lg"
+                    onClick={() => changeQty(l.productId, -1)}
+                  >
+                    -
+                  </Button>
+                  <span className="w-8 text-center text-base">{l.quantity}</span>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    aria-label="Tambah"
+                    className="h-10 w-10 text-lg"
+                    onClick={() => changeQty(l.productId, 1)}
+                  >
+                    +
+                  </Button>
                 </div>
                 <div className="w-24 text-right">{rupiah.format(l.price * l.quantity)}</div>
               </li>
@@ -239,19 +259,34 @@ export default function PosClient({
             <Input
               id="paid"
               type="number"
+              inputMode="numeric"
               min={0}
+              className="h-11 text-lg"
               value={paid}
               onChange={(e) => setPaid(e.target.value)}
             />
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              onClick={() => setPaid(String(total))}
-              disabled={total === 0}
-            >
-              Uang pas
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                className="h-10"
+                onClick={() => setPaid(String(total))}
+                disabled={total === 0}
+              >
+                Uang pas
+              </Button>
+              {[10000, 20000, 50000, 100000].map((nominal) => (
+                <Button
+                  key={nominal}
+                  type="button"
+                  variant="outline"
+                  className="h-10"
+                  onClick={() => setPaid(String(nominal))}
+                >
+                  {nominal / 1000}rb
+                </Button>
+              ))}
+            </div>
             <div className="flex justify-between text-sm">
               <span>Kembalian</span>
               <span className={change < 0 ? "text-red-600" : ""}>
@@ -262,12 +297,18 @@ export default function PosClient({
         )}
 
         <div className="flex gap-2">
-          <Button type="button" className="flex-1" disabled={!canCheckout} onClick={checkout}>
+          <Button
+            type="button"
+            className="h-12 flex-1 text-base"
+            disabled={!canCheckout}
+            onClick={checkout}
+          >
             {isPending ? "Memproses..." : "Bayar"}
           </Button>
           <Button
             type="button"
             variant="outline"
+            className="h-12"
             disabled={cart.length === 0 || isPending}
             onClick={() => setCart([])}
           >
@@ -275,6 +316,26 @@ export default function PosClient({
           </Button>
         </div>
       </aside>
+
+      {/* Bilah bawah: hanya tampil di layar kecil */}
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t bg-background p-3 md:hidden">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
+          <div>
+            <div className="text-xs text-muted-foreground">{cartCount} barang</div>
+            <div className="text-lg font-bold">{rupiah.format(total)}</div>
+          </div>
+          <Button
+            type="button"
+            className="h-11 px-6"
+            disabled={cart.length === 0}
+            onClick={() =>
+              document.getElementById("cart")?.scrollIntoView({ behavior: "smooth" })
+            }
+          >
+            Lihat Keranjang
+          </Button>
+        </div>
+      </div>
     </main>
   );
 }

@@ -18,7 +18,7 @@ export default function NavLinks({
           <Link
             key={l.href}
             href={l.href}
-            className={`rounded-md px-3 py-1.5 text-sm ${
+            className={`shrink-0 whitespace-nowrap rounded-md px-3 py-2 text-sm ${
               active ? "bg-primary text-primary-foreground" : "hover:bg-muted"
             }`}
           >

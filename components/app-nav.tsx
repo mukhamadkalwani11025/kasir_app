@@ -25,14 +25,16 @@ export default async function AppNav() {
 
   return (
     <header className="border-b print:hidden">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-6 py-3">
-        <nav className="flex flex-1 flex-wrap items-center gap-1">
+      <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-2 sm:px-6 md:flex-row md:items-center md:gap-4">
+        <nav className="order-2 flex gap-1 overflow-x-auto pb-1 md:order-1 md:flex-1 md:pb-0">
           <NavLinks links={links} />
         </nav>
-        <span className="text-sm text-muted-foreground">{user.name}</span>
-        <form action={logout}>
-          <Button type="submit" size="sm" variant="outline">Keluar</Button>
-        </form>
+        <div className="order-1 flex items-center justify-between gap-3 md:order-2 md:justify-end">
+          <span className="truncate text-sm text-muted-foreground">{user.name}</span>
+          <form action={logout}>
+            <Button type="submit" size="sm" variant="outline">Keluar</Button>
+          </form>
+        </div>
       </div>
     </header>
   );

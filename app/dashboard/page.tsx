@@ -123,8 +123,8 @@ export default async function DashboardPage() {
           {days.map((d) => {
             const value = totalByDay.get(d) ?? 0;
             return (
-              <div key={d} className="flex items-center gap-3 text-sm">
-                <div className="w-28 shrink-0 text-muted-foreground">
+              <div key={d} className="flex items-center gap-2 text-xs sm:gap-3 sm:text-sm">
+                <div className="w-20 shrink-0 text-muted-foreground sm:w-28">
                   {dayLabel.format(new Date(`${d}T00:00:00Z`))}
                 </div>
                 <div className="h-5 flex-1 rounded bg-muted">
@@ -133,7 +133,7 @@ export default async function DashboardPage() {
                     style={{ width: `${(value / maxDay) * 100}%` }}
                   />
                 </div>
-                <div className="w-28 shrink-0 text-right">{rupiah.format(value)}</div>
+                <div className="w-24 shrink-0 text-right sm:w-28">{rupiah.format(value)}</div>
               </div>
             );
           })}
