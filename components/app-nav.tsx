@@ -1,8 +1,9 @@
+import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth";
 import { logout } from "@/app/login/actions";
 import { Button } from "@/components/ui/button";
 import NavLinks from "./nav-links";
-import Link from "next/link";
+import ThemeToggle from "./theme-toggle";
 
 export default async function AppNav() {
   const user = await getCurrentUser();
@@ -30,13 +31,14 @@ export default async function AppNav() {
         <nav className="order-2 flex gap-1 overflow-x-auto pb-1 md:order-1 md:flex-1 md:pb-0">
           <NavLinks links={links} />
         </nav>
-        <div className="order-1 flex items-center justify-between gap-3 md:order-2 md:justify-end">
-            <Link
-              href="/account"
-              className="truncate text-sm text-muted-foreground underline-offset-4 hover:underline"
-            >
-              {user.name}
-            </Link>
+        <div className="order-1 flex items-center gap-2 md:order-2 md:justify-end">
+          <Link
+            href="/account"
+            className="min-w-0 flex-1 truncate text-sm text-muted-foreground underline-offset-4 hover:underline md:flex-none"
+          >
+            {user.name}
+          </Link>
+          <ThemeToggle />
           <form action={logout}>
             <Button type="submit" size="sm" variant="outline">Keluar</Button>
           </form>

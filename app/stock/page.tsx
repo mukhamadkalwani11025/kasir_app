@@ -12,6 +12,8 @@ import {
 } from "@/components/ui/table";
 import { restockProduct, adjustProductStock } from "./actions";
 
+export const metadata = { title: "Stok" };
+
 const dateTime = new Intl.DateTimeFormat("id-ID", {
   dateStyle: "medium",
   timeStyle: "short",

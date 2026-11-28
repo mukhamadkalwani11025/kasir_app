@@ -7,6 +7,8 @@ import {
 } from "@/lib/config";
 import PosClient from "./pos-client";
 
+export const metadata = { title: "Pos" };
+
 export default async function PosPage() {
   const user = await requireRole(["admin", "cashier"]);
 

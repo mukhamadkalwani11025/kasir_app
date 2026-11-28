@@ -3,6 +3,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { changeOwnPassword } from "./actions";
 
+export const metadata = { title: "Account" };
+
 const ROLE_LABEL: Record<string, string> = {
   admin: "Admin",
   cashier: "Kasir",

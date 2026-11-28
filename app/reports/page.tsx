@@ -19,6 +19,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
+export const metadata = { title: "Laporan" };
+
 const rupiah = new Intl.NumberFormat("id-ID", {
   style: "currency",
   currency: "IDR",

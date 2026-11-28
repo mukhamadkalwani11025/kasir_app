@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { createCategory, updateCategory, deleteCategory } from "./actions";
 
+export const metadata = { title: "Kategori" };
+
 export default async function CategoriesPage({
   searchParams,
 }: {

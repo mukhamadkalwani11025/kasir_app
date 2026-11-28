@@ -128,3 +128,36 @@
     @apply font-sans;
   }
 }
+
+
+/* Penyesuaian kotak pesan merah dan hijau untuk mode gelap */
+.dark .bg-red-50 {
+  background-color: oklch(0.26 0.07 25);
+}
+.dark .border-red-300,
+.dark .border-red-200 {
+  border-color: oklch(0.45 0.13 25);
+}
+.dark .text-red-700 {
+  color: oklch(0.85 0.1 25);
+}
+.dark .bg-green-50 {
+  background-color: oklch(0.27 0.06 150);
+}
+.dark .border-green-300 {
+  border-color: oklch(0.45 0.1 150);
+}
+.dark .text-green-700 {
+  color: oklch(0.85 0.1 150);
+}
+
+/* Cetakan (struk, laporan) selalu hitam di atas putih, apa pun temanya */
+@media print {
+  html,
+  body,
+  * {
+    color: #000 !important;
+    background: #fff !important;
+    border-color: #888 !important;
+  }
+}

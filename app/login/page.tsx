@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { login } from "./actions";
 
+export const metadata = { title: "Login" };
+
 export default async function LoginPage({
   searchParams,
 }: {

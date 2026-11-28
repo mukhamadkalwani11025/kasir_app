@@ -3,6 +3,7 @@ import { requireUser } from "@/lib/auth";
 import { db } from "@/src/prisma/db";
 import { addDays, dayKey, endOfDay, startOfDay, todayJakarta } from "@/lib/dates";
 
+export const metadata = { title: "Dashboard" };
 
 const rupiah = new Intl.NumberFormat("id-ID", {
   style: "currency",

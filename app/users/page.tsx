@@ -12,6 +12,8 @@ import {
 } from "@/components/ui/table";
 import { createUser, resetUserPassword, toggleUserActive } from "./actions";
 
+export const metadata = { title: "Pengguna" };
+
 const ROLE_LABEL: Record<string, string> = {
   admin: "Admin",
   cashier: "Kasir",

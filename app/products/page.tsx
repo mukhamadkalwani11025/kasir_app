@@ -18,6 +18,8 @@ const rupiah = new Intl.NumberFormat("id-ID", {
   maximumFractionDigits: 0,
 });
 
+export const metadata = { title: "Produk" };
+
 export default async function ProductsPage() {
   await requireRole(["admin"]);
   const products = await db.orm.public.Product.orderBy((p) => p.name.asc()).all();

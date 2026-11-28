@@ -5,6 +5,8 @@ import { db } from "@/src/prisma/db";
 import PrintButton from "./print-button";
 import { STORE, TAX_LABEL } from "@/lib/config";
 
+export const metadata = { title: "Receipt" };
+
 const rupiah = new Intl.NumberFormat("id-ID", {
   style: "currency",
   currency: "IDR",
