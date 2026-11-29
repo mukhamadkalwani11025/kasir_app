@@ -112,3 +112,10 @@ model StockMovement {
 
   @@index([productId])
 }
+
+model Setting {
+  id        Int      @id @default(autoincrement())
+  key       String   @unique
+  value     String
+  updatedAt temporal.UpdatedAt
+}

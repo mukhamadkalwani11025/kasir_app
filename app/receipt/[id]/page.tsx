@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/auth";
 import { db } from "@/src/prisma/db";
 import PrintButton from "./print-button";
-import { STORE, TAX_LABEL } from "@/lib/config";
+import { TAX_LABEL } from "@/lib/config";
+import { getStoreInfo } from "@/lib/settings";
 
 export const metadata = { title: "Receipt" };
 
@@ -31,7 +32,7 @@ export default async function ReceiptPage({
   params: Promise<{ id: string }>;
 }) {
   const user = await requireRole(["admin", "cashier"]);
-
+  const store = await getStoreInfo();
   const { id } = await params;
   const saleId = Number(id);
   if (!Number.isInteger(saleId)) notFound();
@@ -51,8 +52,8 @@ export default async function ReceiptPage({
   return (
     <main className="mx-auto w-full max-w-[80mm] p-4 font-mono text-sm">
       <div className="text-center">
-        <div className="text-base font-bold">{STORE.name}</div>
-        <div>{STORE.address}</div>
+        <div className="text-base font-bold">{store.name}</div>
+        <div className="whitespace-pre-line">{store.address}</div>
       </div>
 
       <hr className="my-2 border-dashed" />

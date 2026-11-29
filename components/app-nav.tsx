@@ -22,6 +22,7 @@ export default async function AppNav() {
       { href: "/stock", label: "Stok" },
       { href: "/reports", label: "Laporan" },
       { href: "/users", label: "Pengguna" },
+      { href: "/settings", label: "Pengaturan" },
     );
   }
 

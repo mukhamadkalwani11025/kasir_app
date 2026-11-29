@@ -23,9 +23,9 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'bacc0d2d6e196648a54787ac4684729d597b4d3ce90a79275213b8eaa4759c46'>;
+  StorageHashBase<'1a877088fd05234df2f538d70980da661c17a24d36c57c6db9c7e4f016cd0d5a'>;
 export type ExecutionHash =
-  ExecutionHashBase<'8eea2726127d87625abe20845c881def31f3379e1e2f547695dc3c47e4f1644d'>;
+  ExecutionHashBase<'18c1e3fb48d5619e97c81f5c6d69c7ae73334c0c2b48d95ffa4f6ed71602b001'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -407,6 +407,13 @@ export namespace Models {
     sale: public_Sale;
     readonly [RelationKeys]?: 'product' | 'sale';
   };
+  export type public_Setting = {
+    id: FieldOutputTypes['public']['Setting']['id'];
+    key: FieldOutputTypes['public']['Setting']['key'];
+    updatedAt: FieldOutputTypes['public']['Setting']['updatedAt'];
+    value: FieldOutputTypes['public']['Setting']['value'];
+    readonly [RelationKeys]?: never;
+  };
   export type public_StockMovement = {
     createdAt: FieldOutputTypes['public']['StockMovement']['createdAt'];
     id: FieldOutputTypes['public']['StockMovement']['id'];
@@ -442,6 +449,7 @@ export declare const models: {
     Product: Models.public_Product;
     Sale: Models.public_Sale;
     SaleItem: Models.public_SaleItem;
+    Setting: Models.public_Setting;
     StockMovement: Models.public_StockMovement;
     User: Models.public_User;
   };
@@ -854,6 +862,43 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly Setting: {
+              columns: {
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly key: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly value: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['key'] }];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
             readonly StockMovement: {
               columns: {
                 readonly createdAt: {
@@ -1061,6 +1106,7 @@ type ContractBase = Omit<
     readonly Product: { readonly namespace: 'public' & NamespaceId; readonly model: 'Product' };
     readonly Sale: { readonly namespace: 'public' & NamespaceId; readonly model: 'Sale' };
     readonly SaleItem: { readonly namespace: 'public' & NamespaceId; readonly model: 'SaleItem' };
+    readonly Setting: { readonly namespace: 'public' & NamespaceId; readonly model: 'Setting' };
     readonly StockMovement: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'StockMovement';
@@ -1414,6 +1460,41 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly Setting: {
+            readonly fields: {
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly key: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly value: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'Setting';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly id: { readonly column: 'id' };
+                readonly key: { readonly column: 'key' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly value: { readonly column: 'value' };
+              };
+            };
+          };
           readonly StockMovement: {
             readonly fields: {
               readonly createdAt: {
@@ -1724,6 +1805,23 @@ type ContractBase = Omit<
           readonly ref: {
             readonly entry: 'Sale';
             readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'Setting';
+            readonly field: 'updatedAt';
             readonly namespace: 'public';
           };
         },

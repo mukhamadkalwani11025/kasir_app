@@ -20,6 +20,10 @@
       "model": "SaleItem",
       "namespace": "public"
     },
+    "Setting": {
+      "model": "Setting",
+      "namespace": "public"
+    },
     "StockMovement": {
       "model": "StockMovement",
       "namespace": "public"
@@ -646,6 +650,60 @@
               },
               "namespaceId": "public",
               "table": "SaleItem"
+            }
+          },
+          "Setting": {
+            "fields": {
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "key": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "value": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "id": {
+                  "column": "id"
+                },
+                "key": {
+                  "column": "key"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                },
+                "value": {
+                  "column": "value"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Setting"
             }
           },
           "StockMovement": {
@@ -1393,6 +1451,51 @@
               },
               "uniques": []
             },
+            "Setting": {
+              "columns": {
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "key": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "value": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "key"
+                  ]
+                }
+              ]
+            },
             "StockMovement": {
               "checks": [
                 {
@@ -1657,10 +1760,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "bacc0d2d6e196648a54787ac4684729d597b4d3ce90a79275213b8eaa4759c46"
+    "storageHash": "1a877088fd05234df2f538d70980da661c17a24d36c57c6db9c7e4f016cd0d5a"
   },
   "execution": {
-    "executionHash": "8eea2726127d87625abe20845c881def31f3379e1e2f547695dc3c47e4f1644d",
+    "executionHash": "18c1e3fb48d5619e97c81f5c6d69c7ae73334c0c2b48d95ffa4f6ed71602b001",
     "mutations": {
       "defaults": [
         {
@@ -1744,6 +1847,27 @@
           "ref": {
             "entry": "Sale",
             "field": "createdAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "Setting",
+            "field": "updatedAt",
             "namespace": "public"
           }
         },
